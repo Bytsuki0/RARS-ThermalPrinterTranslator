@@ -1,6 +1,6 @@
 #!/bin/sh
 # Sets up the real printer on the Ubuntu notebook and prints one test ticket.
-# Printer on, paper loaded, USB cable connected. From the printer-env folder:
+# Printer on, paper loaded, USB cable connected. From the Printer-System folder:
 #
 #   sudo sh notebook/setup-and-test.sh
 #
