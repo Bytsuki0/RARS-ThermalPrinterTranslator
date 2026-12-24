@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "supabase-local", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "Restaurante-System/app", "run", "supabase-local"], "port": 54321 },
+    { "name": "site", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "Restaurante-System/app", "run", "dev", "--", "--port", "5173", "--strictPort"], "port": 5173 }
+  ]
+}

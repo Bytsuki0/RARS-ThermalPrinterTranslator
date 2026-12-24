@@ -1,11 +1,15 @@
 # Restaurante-System: the website where pedidos are made
 
 One job: let staff enter pedidos, follow who has paid, and send tickets to the
-kitchen. React on a Cloudflare Worker, database in Supabase. No code yet.
+kitchen. React on a Cloudflare Worker, database in Supabase.
+
+**State:** built and tested on this notebook against a local stand-in for Supabase.
+Not published: there is no Supabase project or Cloudflare deployment yet.
 
 ## Inputs
 - Reference: `regras-do-pedido.md` (the rules; read this before anything else)
 - Reference: `../_shared/pedido.md` (what is handed to the printer system)
+- Reference: `app/README.md` (how the code is organized, run and published)
 - Reference: `WireFrame/WireFrame.png` (screens; only when working on the interface)
 
 Do NOT load: `../Printer-System/`; the `.excalidraw` and `.svg` files (same drawing
@@ -14,11 +18,12 @@ unclear and the user's own words are needed.
 
 ## Process
 1. If a rule is missing, or listed as not decided, ask the user.
-2. Rules and prices are applied in the Worker, not only in the browser.
+2. Rules and prices are applied in the Worker, not only in the browser: they are in
+   `app/compartilhado/regras.ts`, which both run.
 3. Prices come from the database. Never write a price in the code.
 
 ## Outputs
 - Tickets in the shape of `../_shared/pedido.md`
 
 ## Check
-The user approves the screens and the ticket's words before anything is built on them.
+In `app/`: `npm run check` and `npm test` pass, and the change was tried in the browser.
