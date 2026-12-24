@@ -1,0 +1,10 @@
+# For local use, copy to .dev.vars as it is and run `npm run supabase-local`.
+# These values only work with that local stand-in. The local password is: teste-local
+
+# Supabase > Project Settings > API: project URL and secret key (sb_secret_...)
+SUPABASE_URL=http://127.0.0.1:54321
+SUPABASE_SECRET_KEY=chave-local
+# The only account that may enter, created in Supabase > Authentication > Users
+RESTAURANTE_EMAIL=teste@restaurante.test
+# A long random text, also given to the notebook that prints
+IMPRESSORA_TOKEN=impressora-local

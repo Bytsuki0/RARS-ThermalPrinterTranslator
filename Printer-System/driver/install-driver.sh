@@ -4,7 +4,8 @@
 #   sudo ./install-driver.sh
 #
 # Does the same as the vendor's own installer, minus restarting CUPS and
-# writing to /tmp, and refuses to run if the driver file was altered.
+# writing to /tmp, plus one fix to the PPD. Refuses to run if the driver file
+# was altered.
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -19,6 +20,12 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 # The file is a 9-line shell header followed by a tar.bz2.
 tail -n +10 "$driver" | tar -xj --no-same-owner -C "$tmp"
+
+# The vendor's PPD never closes its PageRegion section, so CUPS ignores custom
+# page sizes and falls back to US Letter. Add the missing line.
+grep -q '^\*CloseUI: \*PageRegion' "$tmp/POS-80.ppd" ||
+    sed -i '/^\*DefaultImageableArea:/i *CloseUI: *PageRegion\n' "$tmp/POS-80.ppd"
+grep -q '^\*CloseUI: \*PageRegion' "$tmp/POS-80.ppd"
 
 install -D -o root -g root -m 755 "$tmp/pos_64" /usr/lib/cups/filter/pos
 install -D -o root -g root -m 644 "$tmp/POS-80.ppd" /usr/share/cups/model/POS/POS-80.ppd

@@ -1,0 +1,102 @@
+/* Some of the staff have vision problems: large text, strong contrast, big buttons. */
+:root {
+  --tinta: #16181d; --fraco: #4a4f5a; --papel: #fff; --mesa: #e9ecf1; --borda: #8a91a0;
+  --azul: #173f8f; --verde: #0f5f33; --verde-claro: #cdeed9; --vermelho: #a3140f; --amarelo: #ffe9a8;
+  font: 1.25rem/1.4 system-ui, sans-serif; color: var(--tinta); background: var(--mesa);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.25rem; margin: 0; }
+p { margin: 0; }
+small { display: block; font-size: 1.05rem; color: var(--fraco); font-weight: 400; }
+button, input, textarea { font: inherit; color: inherit; border: 2px solid var(--borda); border-radius: .6rem; background: var(--papel); min-height: 3.2rem; padding: .4rem 1rem; }
+button { font-weight: 700; cursor: pointer; touch-action: manipulation; }
+button:disabled { color: var(--fraco); background: var(--mesa); cursor: not-allowed; }
+input, textarea { width: 100%; }
+input::placeholder { color: var(--fraco); font-style: italic; }
+:focus-visible { outline: 4px solid #e08a00; outline-offset: 2px; }
+label { display: grid; gap: .3rem; font-weight: 700; }
+label input, label textarea { font-weight: 400; }
+
+.topo { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 1rem; padding: .6rem 1rem; background: var(--azul); color: #fff; }
+.topo .menu { color: var(--azul); border-color: #fff; }
+nav { position: fixed; inset: 0 auto 0 0; z-index: 4; width: min(19rem, 85vw); padding: 1rem; display: none; flex-direction: column; gap: .7rem; background: var(--papel); overflow-y: auto; }
+nav.aberto { display: flex; }
+nav button { text-align: left; }
+nav [aria-current] { background: var(--azul); border-color: var(--azul); color: #fff; }
+nav .sair { margin-top: auto; }
+.fundo { position: fixed; inset: 0; z-index: 3; background: #000a; }
+
+main { max-width: 42rem; margin: 0 auto; padding: 1rem; display: grid; gap: 1rem; }
+main > form { display: grid; gap: 1rem; }
+.login { padding-top: 12vh; }
+.cartao { background: var(--papel); border-radius: .8rem; padding: 1rem; display: grid; gap: .8rem; }
+.cartao form { display: grid; gap: .8rem; }
+.centro { text-align: center; padding: 2rem 1rem; }
+.nota { color: var(--fraco); }
+.falta { color: var(--vermelho); font-weight: 700; }
+.erro { background: #fbdcda; color: #7a0c08; font-weight: 700; padding: .8rem 1rem; border-radius: .6rem; }
+.aviso { background: var(--amarelo); font-weight: 700; padding: .8rem 1rem; border-radius: .6rem; }
+.pago-aviso { background: var(--verde-claro); font-weight: 700; padding: .8rem 1rem; border-radius: .6rem; }
+.principal, .pagar { background: var(--azul); border-color: var(--azul); color: #fff; min-height: 3.8rem; width: 100%; }
+.pagar { background: var(--verde); border-color: var(--verde); }
+.perigo { background: var(--vermelho); border-color: var(--vermelho); color: #fff; }
+.principal:disabled, .pagar:disabled { background: #d3d8e1; border-color: var(--borda); color: var(--fraco); }
+.largo { width: 100%; }
+
+.opcoes, .novos, .dois { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.novos > :only-child, .todo { grid-column: 1 / -1; }
+.novos button { min-height: 4.2rem; }
+.opcoes button { overflow-wrap: anywhere; }
+.opcoes [aria-pressed='true'] { background: var(--azul); border-color: var(--azul); color: #fff; }
+
+.linha { display: flex; align-items: center; gap: .7rem; min-height: 3.2rem; }
+.linha + .linha { border-top: 1px solid #c9ced8; padding-top: .8rem; }
+.linha > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 400; }
+/* A long name goes on its own line instead of being squeezed by the buttons. */
+.contador { flex-wrap: wrap; justify-content: flex-end; }
+.contador > span:first-child { flex: 1 1 auto; overflow-wrap: break-word; }
+.contador > div { display: flex; align-items: center; gap: .7rem; }
+.contador button { width: 3.4rem; padding: 0; font-size: 1.6rem; flex: none; }
+.contador output { min-width: 2rem; text-align: center; font-weight: 700; font-size: 1.4rem; }
+.contador.tem > span:first-child { font-weight: 700; }
+.marcar { cursor: pointer; }
+.marcar input { width: 2rem; height: 2rem; min-height: 0; accent-color: var(--azul); flex: none; }
+.adicionar { grid-template-columns: 1fr auto !important; }
+.adicionar button { font-size: 1.6rem; width: 3.6rem; padding: 0; }
+
+.conta-topo { display: flex; gap: 1rem; align-items: center; }
+.conta-topo h1 { overflow-wrap: anywhere; }
+.item + .item { border-top: 1px solid #c9ced8; padding-top: .8rem; }
+.titulo { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.item ul { margin: 0; padding-left: 1.4rem; list-style: none; }
+.cancelado b, .cancelado li, .cancelado .titulo > span { text-decoration: line-through; color: var(--fraco); }
+.total { border-top: 3px solid var(--tinta); padding-top: .8rem; font-size: 1.4rem; }
+.rodape { position: sticky; bottom: 0; background: var(--mesa); padding: .6rem 0 1rem; display: grid; gap: .5rem; }
+.rodape.dois { grid-template-columns: 1fr 2fr; }
+.preco { font-size: 1.6rem; font-weight: 700; text-align: right; }
+
+.preco-linha { grid-template-columns: 1fr auto auto; align-items: end; }
+.preco-linha .erro { grid-column: 1 / -1; }
+.conta summary { display: grid; grid-template-columns: 1fr auto; gap: .2rem 1rem; cursor: pointer; list-style: none; }
+.conta summary::-webkit-details-marker { display: none; }
+.conta .resumo { grid-column: 1 / -1; }
+.conta[open] summary { padding-bottom: .8rem; border-bottom: 3px solid var(--tinta); }
+.conta.pago { background: var(--verde-claro); outline: 3px solid var(--verde); }
+.conta { display: block; }
+.conta > * + * { margin-top: .8rem; }
+.totais { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .6rem; }
+.totais div { background: var(--papel); border-radius: .8rem; padding: .8rem 1rem; }
+.totais dt { color: var(--fraco); }
+.totais dd { margin: 0; font-size: 1.5rem; font-weight: 700; }
+dialog { border: 0; border-radius: .8rem; padding: 1.2rem; max-width: 26rem; font-size: 1.25rem; color: inherit; }
+dialog[open] { display: grid; gap: 1.2rem; }
+dialog::backdrop { background: #000a; }
+
+@media (min-width: 64rem) {
+  .topo { display: none; }
+  nav { display: flex; }
+  main { margin-left: 19rem; max-width: 48rem; }
+  .login { margin: 0 auto; max-width: 28rem; }
+}

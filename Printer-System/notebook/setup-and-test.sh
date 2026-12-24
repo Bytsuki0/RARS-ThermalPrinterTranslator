@@ -1,6 +1,6 @@
 #!/bin/sh
 # Sets up the real printer on the Ubuntu notebook and prints one test ticket.
-# Printer on, paper loaded, USB cable connected. From the printer-env folder:
+# Printer on, paper loaded, USB cable connected. From the Printer-System folder:
 #
 #   sudo sh notebook/setup-and-test.sh
 #
@@ -24,7 +24,7 @@ run() {
     echo "== Installing CUPS"
     apt-get update -q
     apt-get install -yq bzip2 cups cups-client cups-filters fonts-dejavu-core \
-        ghostscript poppler-utils python3 python3-pil usbutils
+        ghostscript poppler-utils python3 python3-cups python3-pil usbutils
 
     echo "== Installing the GoldenSky driver"
     sh driver/install-driver.sh
@@ -56,7 +56,7 @@ run() {
         -o DocCutType=2FullCutDoc -o printer-error-policy=retry-job
 
     echo "== Test ticket"
-    python3 notebook/print_ticket.py
+    python3 -B bridge/ticket.py
 }
 
 { (run); echo "exit code: $?"; echo "== Queue"; lpstat -p thermal -v thermal; echo "== CUPS log"; tail -n 40 /var/log/cups/error_log; } 2>&1 | tee "$report"

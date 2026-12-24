@@ -89,8 +89,8 @@ def decode(data):
 
         if two == b"\x1bJ":
             # The driver follows each band with ESC J <band height>. Taken as
-            # "print the band", not as extra blank paper. TO CONFIRM on the real
-            # printer: if text comes out with gaps, this assumption is wrong.
+            # "print the band", not as extra blank paper. Confirmed on the real
+            # printer: text comes out without gaps.
             if args[0] != after_band:
                 paper.feed(args[0])
         elif two == b"\x1bd":
