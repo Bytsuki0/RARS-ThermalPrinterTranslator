@@ -12,9 +12,9 @@ phone/tablet -> website (Cloudflare Worker) -> Supabase -> notebook (bridge) -> 
 
 | Task | Open | State |
 |---|---|---|
-| The website: screens, menu, prices, Caderneta, Relatório, database, login | [Restaurante-System/CONTEXT.md](Restaurante-System/CONTEXT.md) | Built and tested on this notebook; not published yet |
-| The tickets: receiving, layout, printing, CUPS, the printer itself | [Printer-System/CONTEXT.md](Printer-System/CONTEXT.md) | Printer works; bridge not started |
-| What one system hands to the other | [_shared/pedido.md](_shared/pedido.md) | Draft |
+| The website: screens, menu, prices, Caderneta, Relatório, database, login | [Restaurante-System/CONTEXT.md](Restaurante-System/CONTEXT.md) | Built and tested on this notebook; ready to publish with `app/publicar.sh` |
+| The tickets: receiving, layout, printing, CUPS, the printer itself | [Printer-System/CONTEXT.md](Printer-System/CONTEXT.md) | Prints orders from the local site; starts with the notebook once the site is published |
+| What one system hands to the other | [_shared/pedido.md](_shared/pedido.md) | In use by both |
 
 Do not load the other system's files. If a task seems to need them, what is missing
 belongs in `_shared/pedido.md`.

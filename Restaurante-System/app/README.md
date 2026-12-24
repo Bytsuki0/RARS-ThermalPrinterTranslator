@@ -25,12 +25,13 @@ Before finishing a change: `npm run check` and `npm test`, which can run togethe
 
 ## Publish
 
-Not done yet. Needs the user's Supabase and Cloudflare accounts:
+Not done yet. The user runs `bash publicar.sh` in a terminal, because it asks for
+sign-ins and a secret key. What to create first is at the top of that file. It sets up
+the database, publishes the site with its four secrets, and starts the printing on
+this notebook. It has only been rehearsed with fake tools.
 
-1. Create the Supabase project and run the file in `supabase/migrations/`.
-2. In Supabase, create the one user under Authentication, and turn off sign-ups.
-3. Set the four secrets listed in `.dev.vars.example` on the Worker.
-4. `npm run deploy`
+Later changes to the site: `npm run deploy`. To the database: a new file in
+`supabase/migrations/`, then `publicar.sh` again.
 
 ## Worth knowing
 

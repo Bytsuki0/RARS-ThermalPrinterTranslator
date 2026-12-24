@@ -40,7 +40,7 @@ From reading the PPD, disassembling the filter, and running it on Ubuntu 24.04:
 - Sends everything as images, so accents depend on the font used to draw the
   ticket, not on the printer's code pages.
 - Passes the image through without checking it. A wrong conversion could print
-  metres of garbage, which is why `notebook/print_ticket.py` decodes the job
+  metres of garbage, which is why `bridge/printing.py` decodes the job
   before printing.
 - Bytes it can send: 64 NULs, then `ESC @`, `ESC $`, `GS v 0` image bands of 24
   lines each followed by `ESC J <band height>`, `ESC d`, `GS V 0/1` (cut), `ESC B`

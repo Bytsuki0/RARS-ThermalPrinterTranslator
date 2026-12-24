@@ -1,7 +1,7 @@
 """Draw one ticket, in the shape of ../../_shared/pedido.md, as a one-page PDF.
 
-    python3 notebook/ticket.py            print the example ticket
-    python3 notebook/ticket.py --check    only check it, without using paper
+    python3 bridge/ticket.py            print the example ticket
+    python3 bridge/ticket.py --check    only check it, without using paper
 
 Sizes: ../references/ticket-layout.md. Do not make any text smaller.
 """
@@ -14,13 +14,15 @@ from zoneinfo import ZoneInfo
 
 from PIL import Image, ImageDraw, ImageFont
 
-from print_ticket import check_and_print
-from smoke import BLANK_TAIL, DPI, WIDTH
+from printing import DPI, WIDTH, check, connected, printed, send
 
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf"
 BIG, TITLE, TEXT = 42, 40, 38
 EDGE, INDENT = 8, 48
 LINE_SPACING = 1.28
+# If the ticket ends in the middle of a 24-dot band, the driver adds a line of
+# random dots under it. A blank band at the end avoids that.
+BLANK_TAIL = 30
 
 EXAMPLE = {
     "id": 0,
@@ -122,14 +124,31 @@ def draw_ticket(ticket):
     return d.image()
 
 
-def print_ticket(ticket, send=True):
+def send_ticket(ticket, only_check=False):
+    """Check a ticket and give it to CUPS. Returns the job's number."""
     with tempfile.TemporaryDirectory() as folder:
-        os.chmod(folder, 0o755)
+        os.chmod(folder, 0o755)  # CUPS reads the file as another user
         path = os.path.join(folder, "ticket.pdf")
         image = draw_ticket(ticket)
         image.save(path, "PDF", resolution=DPI)
-        return check_and_print(path, image.height, send)
+        check(path, image.height)
+        return None if only_check else send(path, image.height, f"Ticket {ticket['id']}")
+
+
+def main():
+    if "--check" in sys.argv:
+        send_ticket(EXAMPLE, only_check=True)
+        print("OK: the example ticket would print correctly.")
+        return 0
+    if not connected():
+        print("FAIL: the printer is off or unplugged.")
+        return 1
+    if not printed(send_ticket(EXAMPLE)):
+        print("FAIL: the printer did not take the job.")
+        return 1
+    print("SENT: the printer took the whole job. Check the paper.")
+    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(print_ticket(EXAMPLE, send="--check" not in sys.argv))
+    sys.exit(main())

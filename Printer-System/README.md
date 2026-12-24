@@ -13,7 +13,7 @@ On the Ubuntu notebook, with the printer on, paper loaded and USB connected:
 sudo sh notebook/setup-and-test.sh
 ```
 
-It installs CUPS and the driver, creates the queue `thermal`, and prints one test
+It installs CUPS and the driver, creates the queue `thermal`, and prints the example
 ticket. The output is saved to `printer-report.txt`.
 
 Check on the paper: it was cut, there are no blank stripes between lines, the
