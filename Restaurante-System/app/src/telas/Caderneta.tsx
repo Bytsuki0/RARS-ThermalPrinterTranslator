@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { consumo, contar, relatorio, totalDaConta } from '../../compartilhado/regras'
 import type { Conta } from '../../compartilhado/tipos'
 import { api, SemLogin } from '../api'
-import { DadosContexto, Erro, hora, reais, useAcao, useDados } from '../ui'
+import { Botao, DadosContexto, Erro, Esqueleto, hora, reais, useAcao, useDados } from '../ui'
 import { ItensDaConta, Tickets } from './Conta'
 import { nomeDaConta, paraEnviar } from './Pedidos'
 
@@ -23,9 +23,9 @@ function Cartao({ conta }: { conta: Conta }) {
       <ItensDaConta conta={conta} />
       <Tickets conta={conta} />
       <Erro>{erro}</Erro>
-      <button className={conta.pago ? 'largo' : 'largo pagar'} disabled={ocupado} onClick={() => void fazer(() => api.mudar(`/contas/${conta.id}/pago`, { pago: !conta.pago }))}>
+      <Botao className={conta.pago ? 'largo' : 'largo pagar'} ocupado={ocupado} onClick={() => void fazer(() => api.mudar(`/contas/${conta.id}/pago`, { pago: !conta.pago }))}>
         {conta.pago ? 'Desmarcar pago' : `Marcar como pago, ${reais(totalDaConta(conta))}`}
-      </button>
+      </Botao>
     </details>
   )
 }
@@ -50,10 +50,10 @@ export function Relatorio() {
   const ehHoje = dia === hoje.hoje
 
   const lerDia = useCallback(async (d: string) => {
+    setErro('')
     try {
       const contas = await api.ler<Conta[]>(`/relatorio/${d}`)
       setLido({ dia: d, contas })
-      setErro('')
     } catch (e) {
       if (e instanceof SemLogin) aoSair()
       else setErro((e as Error).message)
@@ -69,7 +69,7 @@ export function Relatorio() {
       <h1>Relatório diário</h1>
       <label>Dia<input type="date" value={dia} max={hoje.hoje} onChange={(e) => e.target.value && setDia(e.target.value)} /></label>
       <Erro>{erro}</Erro>
-      {!r ? <p className="nota">Abrindo…</p> : (
+      {!r ? (erro ? <button className="principal" onClick={() => void lerDia(dia)}>Tentar de novo</button> : <Esqueleto blocos={5} />) : (
         <>
           <dl className="totais">
             <div><dt>Total vendido</dt><dd>{reais(r.vendido)}</dd></div>

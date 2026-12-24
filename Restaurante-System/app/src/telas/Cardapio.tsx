@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { api } from '../api'
 import { ir } from '../rotas'
-import { Erro, useAcao, useDados } from '../ui'
+import { Botao, Erro, useAcao, useDados } from '../ui'
 
 export function PrimeiraAbertura() {
   return (
@@ -62,7 +62,7 @@ export function CardapioTela() {
       <Erro>{erro}</Erro>
       <div className="rodape">
         {falta && <p className="nota">Adicione pelo menos 1 acompanhamento e 1 carne.</p>}
-        <button className="principal" disabled={ocupado || falta} onClick={() => void fazer(async () => { await api.mudar('/cardapio', final); ir('balcao/clientes') })}>Finalizar</button>
+        <Botao className="principal" ocupado={ocupado} disabled={falta} onClick={() => void fazer(() => api.mudar('/cardapio', final), () => ir('balcao/clientes'))}>Finalizar</Botao>
       </div>
     </>
   )

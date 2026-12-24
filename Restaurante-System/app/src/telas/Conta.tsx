@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ticketEsperando, totalDaConta } from '../../compartilhado/regras'
 import type { Conta, Item } from '../../compartilhado/tipos'
 import { api } from '../api'
 import { ir, trocar } from '../rotas'
-import { Confirmar, Erro, hora, reais, useAcao, useDados } from '../ui'
+import { Botao, Confirmar, Erro, Esqueleto, hora, reais, useAcao, useDados } from '../ui'
 import { Bebidas, Refeicao } from './Item'
 import { nomeDaConta, paraEnviar } from './Pedidos'
 
@@ -14,7 +14,7 @@ function situacao(c: Conta, i: Item) {
   return ticketEsperando(c, i.ticket_id) ? 'Esperando a impressora' : 'Impresso'
 }
 
-export function ItensDaConta({ conta, cancelar }: { conta: Conta; cancelar?: (i: Item) => void }) {
+export function ItensDaConta({ conta, cancelar, tirando }: { conta: Conta; cancelar?: (i: Item) => void; tirando?: string | null }) {
   return conta.itens.map((i) => (
     <div key={i.id} className={`item ${i.cancelado ? 'cancelado' : ''}`}>
       <div className="titulo"><b>{i.titulo}</b><span>{reais(i.total)}</span></div>
@@ -23,7 +23,7 @@ export function ItensDaConta({ conta, cancelar }: { conta: Conta; cancelar?: (i:
       <div className="titulo">
         <small className={i.cozinha && i.ticket_id === null ? 'falta' : ''}>{situacao(conta, i)}</small>
         {cancelar && !i.cancelado && !conta.pago && (
-          <button aria-label={`Cancelar ${i.titulo}`} onClick={() => cancelar(i)}>{i.ticket_id === null ? 'Tirar' : 'Cancelar'}</button>
+          <button aria-label={`Cancelar ${i.titulo}`} disabled={tirando != null} aria-busy={tirando === i.id || undefined} onClick={() => cancelar(i)}>{i.ticket_id === null ? 'Tirar' : 'Cancelar'}</button>
         )}
       </div>
     </div>
@@ -40,7 +40,7 @@ export function Tickets({ conta }: { conta: Conta }) {
       {vivos.map((t) => (
         <div className="linha" key={t.id}>
           <span>{hora(t.criado_em)}{t.localizacao && `, ${t.localizacao}`}<small className={t.impresso ? '' : 'falta'}>{t.impresso ? 'Impresso' : 'Não impresso'}</small></span>
-          <button disabled={ocupado} aria-label={`Imprimir de novo o ticket das ${hora(t.criado_em)}`} onClick={() => void fazer(() => api.criar(`/tickets/${t.id}/imprimir`))}>Imprimir de novo</button>
+          <Botao ocupado={ocupado} aria-label={`Imprimir de novo o ticket das ${hora(t.criado_em)}`} onClick={() => void fazer(() => api.criar(`/tickets/${t.id}/imprimir`))}>Imprimir de novo</Botao>
         </div>
       ))}
       <Erro>{erro}</Erro>
@@ -49,10 +49,16 @@ export function Tickets({ conta }: { conta: Conta }) {
 }
 
 export function ContaTela({ id, item }: { id: number; item: string }) {
-  const { hoje } = useDados()
+  const { hoje, atualizar } = useDados()
   const { ocupado, erro, fazer } = useAcao()
   const [cancelando, setCancelando] = useState<Item | null>(null)
+  const [tirando, setTirando] = useState<string | null>(null)
   const conta = hoje.contas.find((c) => c.id === id)
+  // It may have been made just now on another device: look once before saying it is not there.
+  const [procurando, setProcurando] = useState(!conta)
+  useEffect(() => { if (procurando) void atualizar().finally(() => setProcurando(false)) }, [procurando, atualizar])
+  const tirar = (i: Item) => { setTirando(i.id); void fazer(() => api.apagar(`/itens/${i.id}`)).finally(() => setTirando(null)) }
+  if (!conta && procurando) return <Esqueleto blocos={3} />
   if (!conta) return <section className="cartao centro"><p>Este pedido não está na lista de hoje.</p><button className="principal" onClick={() => trocar('balcao/clientes')}>Ver pedidos</button></section>
 
   const lista = conta.area === 'externo' ? 'externo' : conta.mesa === null ? 'balcao/clientes' : 'balcao/mesas'
@@ -85,25 +91,23 @@ export function ContaTela({ id, item }: { id: number; item: string }) {
         {conta.itens.length === 0 && (
           <>
             <p className="nota">Nenhum item ainda.</p>
-            <button disabled={ocupado} onClick={() => void fazer(async () => { await api.apagar(`/contas/${id}`); trocar(lista) })}>Tirar da lista</button>
+            <Botao ocupado={ocupado} onClick={() => void fazer(async () => { await api.apagar(`/contas/${id}`); trocar(lista) })}>Tirar da lista</Botao>
           </>
         )}
-        <ItensDaConta conta={conta} cancelar={(i) => i.ticket_id === null
-          ? void fazer(() => api.apagar(`/itens/${i.id}`))
-          : setCancelando(i)} />
+        <ItensDaConta conta={conta} tirando={tirando} cancelar={(i) => (i.ticket_id === null ? tirar(i) : setCancelando(i))} />
         {conta.itens.length > 0 && <div className="titulo total"><b>Total</b><b>{reais(totalDaConta(conta))}</b></div>}
       </section>
       <Tickets conta={conta} />
       <Erro>{erro}</Erro>
       <div className="rodape">
-        <button className="principal" disabled={ocupado || !enviar.length} onClick={() => void fazer(() => api.criar(`/contas/${id}/enviar`))}>
+        <Botao className="principal" ocupado={ocupado} disabled={!enviar.length} onClick={() => void fazer(() => api.criar(`/contas/${id}/enviar`))}>
           {enviar.length ? `Enviar para cozinha (${enviar.length})` : 'Nada novo para a cozinha'}
-        </button>
+        </Botao>
       </div>
       {cancelando && (
         <Confirmar pergunta={`Cancelar "${cancelando.titulo}"? Nada será impresso: avise a cozinha.`} sim="Cancelar item"
           aoNao={() => setCancelando(null)}
-          aoSim={() => { const i = cancelando; setCancelando(null); void fazer(() => api.apagar(`/itens/${i.id}`)) }} />
+          aoSim={() => { const i = cancelando; setCancelando(null); tirar(i) }} />
       )}
     </>
   )

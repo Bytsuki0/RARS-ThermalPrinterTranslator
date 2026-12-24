@@ -3,7 +3,7 @@ import { montarItem, PRATOS } from '../../compartilhado/regras'
 import type { Conta, ItemEntrada, TipoPrato } from '../../compartilhado/tipos'
 import { api } from '../api'
 import { ir } from '../rotas'
-import { Contador, Erro, lerReais, Opcoes, reais, useAcao, useDados } from '../ui'
+import { Botao, Contador, Erro, lerReais, Opcoes, reais, useAcao, useDados } from '../ui'
 
 interface Props { conta: Conta; pronto: () => void }
 const TAMANHOS = {
@@ -64,7 +64,7 @@ export function Refeicao({ tipo, conta, pronto }: Props & { tipo: 'prato' | 'mar
   )
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); void fazer(async () => { await api.criar(`/contas/${conta.id}/itens`, entrada); pronto() }) }}>
+    <form onSubmit={(e) => { e.preventDefault(); void fazer(() => api.criar(`/contas/${conta.id}/itens`, entrada), pronto) }}>
       {tamanho}
       <section className="cartao"><Contador nome={tipo === 'prato' ? 'Número de pratos' : 'Número de marmitas'} valor={quantidade} min={1} max={99} mudar={setQuantidade} /></section>
       <Opcoes rotulo="Modo" valor={modo} opcoes={[['fixo', 'Fixo'], ['descricao', 'Descrição']]} mudar={setModo} />
@@ -98,7 +98,7 @@ export function Refeicao({ tipo, conta, pronto }: Props & { tipo: 'prato' | 'mar
       <Erro>{erro}</Erro>
       <div className="rodape">
         <p className={problema ? 'falta' : 'preco'}>{problema || reais(total!)}</p>
-        <button className="principal" disabled={ocupado || !!problema}>{modo === 'fixo' && !escolhidas.length ? 'Confirmar sem carne' : 'Confirmar pedido'}</button>
+        <Botao className="principal" ocupado={ocupado} disabled={!!problema}>{modo === 'fixo' && !escolhidas.length ? 'Confirmar sem carne' : 'Confirmar pedido'}</Botao>
       </div>
     </form>
   )
@@ -125,8 +125,7 @@ export function Bebidas({ conta, pronto }: Props) {
           ids.set(p.id, id)
           await api.criar(`/contas/${conta.id}/itens`, { modo: 'produto', id, produto_id: p.id, quantidade: quantos[p.id]!, localizacao: local } satisfies ItemEntrada)
         }
-        pronto()
-      })
+      }, pronto)
     }}>
       <section className="cartao">
         <h2>Bebidas etc</h2>
@@ -136,7 +135,7 @@ export function Bebidas({ conta, pronto }: Props) {
       <Erro>{erro}</Erro>
       <div className="rodape">
         <p className={falta ? 'falta' : 'preco'}>{falta ? 'Escreva a localização.' : reais(total)}</p>
-        <button className="principal" disabled={ocupado || !escolhidos.length || falta}>Confirmar pedido</button>
+        <Botao className="principal" ocupado={ocupado} disabled={!escolhidos.length || falta}>Confirmar pedido</Botao>
       </div>
     </form>
   )

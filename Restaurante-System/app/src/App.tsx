@@ -1,16 +1,18 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { ticketEsperando } from '../compartilhado/regras'
 import type { Hoje } from '../compartilhado/tipos'
 import { api, SemLogin } from './api'
-import { ir, useRota } from './rotas'
+import { ir, posicao, useRota } from './rotas'
 import { Caderneta, Relatorio } from './telas/Caderneta'
 import { CardapioTela, PrimeiraAbertura } from './telas/Cardapio'
 import { ContaTela } from './telas/Conta'
 import { NovoCliente, Pedidos } from './telas/Pedidos'
 import { Precos } from './telas/Precos'
-import { DadosContexto, Erro } from './ui'
+import { Botao, Carregando, DadosContexto, Erro } from './ui'
 
 const ATUALIZAR_A_CADA = 5000
+// A ticket normally prints within seconds. Warning before that only makes the screen jump.
+const AVISAR_DEPOIS_DE = 15_000
 const MENU = [
   ['balcao/clientes', 'Fazer pedidos'], ['cardapio', 'Cardápio do dia'], ['precos', 'Preços e itens'],
   ['caderneta', 'Caderneta'], ['relatorio', 'Relatório diário'],
@@ -38,7 +40,7 @@ function Login({ aoEntrar }: { aoEntrar: () => void }) {
         <label>E-mail<input name="email" type="email" autoComplete="username" required /></label>
         <label>Senha<input name="senha" type="password" autoComplete="current-password" required /></label>
         <Erro>{erro}</Erro>
-        <button className="principal" disabled={ocupado}>Entrar</button>
+        <Botao className="principal" ocupado={ocupado}>Entrar</Botao>
       </form>
     </main>
   )
@@ -62,12 +64,23 @@ export function App() {
   const [estado, setEstado] = useState<'abrindo' | 'login' | 'dentro'>('abrindo')
   const [falha, setFalha] = useState('')
   const [menu, setMenu] = useState(false)
-  const [rota = ''] = useRota()
+  const [saindo, setSaindo] = useState(false)
+  const [avisar, setAvisar] = useState(false)
+  const partes = useRota()
+  const rota = partes[0] ?? ''
+  const tela = partes.join('/')
+  const pedidas = useRef(0)
+  const mostrada = useRef(0)
 
   const aoSair = useCallback(() => { setHoje(null); setEstado('login') }, [])
   const atualizar = useCallback(async () => {
+    const vez = ++pedidas.current
     try {
-      setHoje(await api.ler<Hoje>('/hoje'))
+      const novo = await api.ler<Hoje>('/hoje')
+      // An answer that was overtaken by a newer one would bring back old data.
+      if (vez < mostrada.current) return
+      mostrada.current = vez
+      setHoje(novo)
       setEstado('dentro')
       setFalha('')
     } catch (e) {
@@ -83,10 +96,24 @@ export function App() {
     return () => clearInterval(t)
   }, [estado, atualizar])
 
-  if (estado === 'login') return <Login aoEntrar={() => void atualizar()} />
-  if (!hoje) return <main className="login"><p>{falha || 'Abrindo…'}</p>{falha && <button className="principal" onClick={() => void atualizar()}>Tentar de novo</button>}</main>
+  useLayoutEffect(() => { scrollTo(0, posicao()) }, [tela])
 
-  const esperando = hoje.contas.reduce((n, c) => n + c.tickets.filter((t) => ticketEsperando(c, t.id)).length, 0)
+  const esperando = (hoje?.contas ?? []).reduce((n, c) => n + c.tickets.filter((t) => ticketEsperando(c, t.id)).length, 0)
+  const algumEsperando = esperando > 0
+  useEffect(() => {
+    if (!algumEsperando) return setAvisar(false)
+    const t = setTimeout(() => setAvisar(true), AVISAR_DEPOIS_DE)
+    return () => clearTimeout(t)
+  }, [algumEsperando])
+
+  const abrir = () => { setFalha(''); setEstado('abrindo'); void atualizar() }
+  if (estado === 'login') return <Login aoEntrar={abrir} />
+  if (!hoje) return falha ? <main className="login"><Erro>{falha}</Erro><button className="principal" onClick={abrir}>Tentar de novo</button></main> : <Carregando />
+
+  async function sair() {
+    setSaindo(true)
+    try { await api.criar('/sair'); aoSair() } catch (e) { setFalha((e as Error).message); setMenu(false) } finally { setSaindo(false) }
+  }
   const naPagina = (r: string) => r.split('/')[0] === (rota === 'externo' || rota === 'conta' || rota === '' ? 'balcao' : rota)
 
   return (
@@ -100,12 +127,12 @@ export function App() {
         {MENU.map(([r, nome]) => (
           <button key={r} aria-current={naPagina(r) ? 'page' : undefined} onClick={() => { ir(r); setMenu(false) }}>{nome}</button>
         ))}
-        <button className="sair" onClick={() => void api.criar('/sair').then(aoSair, (e: Error) => setFalha(e.message))}>Sair</button>
+        <Botao className="sair" ocupado={saindo} onClick={() => void sair()}>Sair</Botao>
       </nav>
       <main>
         {falha && <Erro>{falha} O que aparece aqui pode estar desatualizado.</Erro>}
-        {esperando > 0 && <p className="aviso" role="status">{esperando === 1 ? '1 ticket esperando' : `${esperando} tickets esperando`} a impressora.</p>}
-        <Tela hoje={hoje} />
+        {avisar && algumEsperando && <p className="aviso" role="status">{esperando === 1 ? '1 ticket esperando' : `${esperando} tickets esperando`} a impressora.</p>}
+        <div className="tela" key={tela}><Tela hoje={hoje} /></div>
       </main>
     </DadosContexto>
   )
