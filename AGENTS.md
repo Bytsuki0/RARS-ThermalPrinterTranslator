@@ -12,8 +12,8 @@ phone/tablet -> website (Cloudflare Worker) -> Supabase -> notebook (bridge) -> 
 
 | Task | Open | State |
 |---|---|---|
-| The website: screens, menu, prices, Caderneta, Relatório, database, login | [Restaurante-System/CONTEXT.md](Restaurante-System/CONTEXT.md) | Built and tested on this notebook; ready to publish with `app/publicar.sh` |
-| The tickets: receiving, layout, printing, CUPS, the printer itself | [Printer-System/CONTEXT.md](Printer-System/CONTEXT.md) | Prints orders from the local site; starts with the notebook once the site is published |
+| The website: screens, menu, prices, Caderneta, Relatório, database, login | [Restaurante-System/CONTEXT.md](Restaurante-System/CONTEXT.md) | **Live** since 2026-12-24 on Cloudflare and Supabase |
+| The tickets: receiving, layout, printing, CUPS, the printer itself | [Printer-System/CONTEXT.md](Printer-System/CONTEXT.md) | **Live**: prints orders from the published site; starts with the notebook |
 | What one system hands to the other | [_shared/pedido.md](_shared/pedido.md) | In use by both |
 
 Do not load the other system's files. If a task seems to need them, what is missing
