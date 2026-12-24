@@ -40,33 +40,39 @@ def problems_in(job, expected_mm):
     return problems
 
 
+def check_and_print(path, height, send=True):
+    """Check a one-page PDF `height` dots tall, then print it. Returns an exit code."""
+    page = f"PageSize=Custom.204x{round(height * 72 / DPI)}"
+
+    # Without -e, cupsfilter stops before the driver's own filter.
+    dry_run = subprocess.run(
+        ["cupsfilter", "-e", "-p", PPD, "-m", "printer/foo",
+         "-o", page, "-o", "DocCutType=2FullCutDoc", path],
+        capture_output=True,
+    )
+    problems = problems_in(dry_run.stdout, height / DOTS_PER_MM + FEED_BEFORE_CUT_MM)
+    if dry_run.returncode or problems:
+        print("FAIL: not printed, the converted job is wrong:", *problems, sep="\n  ")
+        print(dry_run.stderr.decode(errors="replace")[-4000:])
+        return 1
+    if not send:
+        return 0
+
+    subprocess.run(["lp", "-d", QUEUE, "-o", page, path], check=True)
+    for _ in range(30):
+        time.sleep(1)
+        if not subprocess.run(["lpstat", "-o", QUEUE], capture_output=True).stdout:
+            print("SENT: the printer took the whole job. Check the paper.")
+            return 0
+    print("FAIL: the job is still waiting after 30s")
+    return 1
+
+
 def main():
     with tempfile.TemporaryDirectory() as folder:
         os.chmod(folder, 0o755)
         path = os.path.join(folder, "ticket.pdf")
-        height = sample_ticket(3, path)
-        page = f"PageSize=Custom.204x{round(height * 72 / DPI)}"
-
-        # Without -e, cupsfilter stops before the driver's own filter.
-        dry_run = subprocess.run(
-            ["cupsfilter", "-e", "-p", PPD, "-m", "printer/foo",
-             "-o", page, "-o", "DocCutType=2FullCutDoc", path],
-            capture_output=True,
-        )
-        problems = problems_in(dry_run.stdout, height / DOTS_PER_MM + FEED_BEFORE_CUT_MM)
-        if dry_run.returncode or problems:
-            print("FAIL: not printed, the converted job is wrong:", *problems, sep="\n  ")
-            print(dry_run.stderr.decode(errors="replace")[-4000:])
-            return 1
-
-        subprocess.run(["lp", "-d", QUEUE, "-o", page, path], check=True)
-        for _ in range(30):
-            time.sleep(1)
-            if not subprocess.run(["lpstat", "-o", QUEUE], capture_output=True).stdout:
-                print("SENT: the printer took the whole job. Check the paper.")
-                return 0
-    print("FAIL: the job is still waiting after 30s")
-    return 1
+        return check_and_print(path, sample_ticket(3, path))
 
 
 if __name__ == "__main__":
