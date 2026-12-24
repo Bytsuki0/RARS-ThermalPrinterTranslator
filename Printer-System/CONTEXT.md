@@ -5,7 +5,7 @@ One job: receive finished tickets, lay them out, and print them. Runs on the Ubu
 
 | Part | State |
 |---|---|
-| Bridge: receives tickets, draws them, prints them | **Working** with the local site: printed a real ticket on 2026-12-24. Not yet installed to run all the time |
+| Bridge: receives tickets, draws them, prints them | **Live** since 2026-12-24, as the user service `restaurante-bridge` on this notebook. Log: `journalctl --user -u restaurante-bridge` |
 | CUPS queue `thermal` with the GoldenSky driver | **Working.** The user confirmed the printed test ticket on 2026-12-24 |
 
 ## Inputs

@@ -25,10 +25,10 @@ Before finishing a change: `npm run check` and `npm test`, which can run togethe
 
 ## Publish
 
-Not done yet. The user runs `bash publicar.sh` in a terminal, because it asks for
-sign-ins and a secret key. What to create first is at the top of that file. It sets up
-the database, publishes the site with its four secrets, and starts the printing on
-this notebook. It has only been rehearsed with fake tools.
+Live since 2026-12-24. The first time, the user ran `bash publicar.sh` in a terminal,
+because it asks for sign-ins and a secret key. It sets up the database, publishes the
+site with its four secrets, and starts the printing on this notebook. The site's
+address is in `~/.config/restaurante/bridge.env`.
 
 Later changes to the site: `npm run deploy`. To the database: a new file in
 `supabase/migrations/`, then `publicar.sh` again.
