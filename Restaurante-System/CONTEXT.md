@@ -4,7 +4,7 @@ One job: let staff enter pedidos, follow who has paid, and send tickets to the
 kitchen. React on a Cloudflare Worker, database in Supabase.
 
 **State:** built and tested on this notebook against a local stand-in for Supabase.
-Not published: there is no Supabase project or Cloudflare deployment yet.
+Live since 2026-12-24 on Cloudflare and Supabase. How to publish changes: `app/README.md`.
 
 ## Inputs
 - Reference: `regras-do-pedido.md` (the rules; read this before anything else)
