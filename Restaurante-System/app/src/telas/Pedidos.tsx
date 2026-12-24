@@ -3,7 +3,7 @@ import { totalDaConta } from '../../compartilhado/regras'
 import type { Area, Conta } from '../../compartilhado/tipos'
 import { api } from '../api'
 import { ir, trocar } from '../rotas'
-import { Erro, Opcoes, reais, useAcao, useDados } from '../ui'
+import { Botao, Erro, Opcoes, reais, useAcao, useDados } from '../ui'
 
 export const paraEnviar = (c: Conta) => c.itens.filter((i) => i.cozinha && i.ticket_id === null)
 export const nomeDaConta = (c: Conta) => (c.mesa === null ? c.cliente! : `Mesa ${c.mesa}`)
@@ -19,7 +19,7 @@ function Areas({ area, mesas }: { area: Area; mesas: boolean }) {
   )
 }
 
-function Linha({ nome, conta, abrir, ocupado }: { nome: string; conta?: Conta; abrir: () => void; ocupado?: boolean }) {
+function Linha({ nome, conta, abrir, ocupado }: { nome: string; conta?: Conta; abrir: () => void; ocupado: boolean }) {
   const pendentes = conta ? paraEnviar(conta).length : 0
   return (
     <div className="linha pessoa">
@@ -29,7 +29,7 @@ function Linha({ nome, conta, abrir, ocupado }: { nome: string; conta?: Conta; a
         {conta && conta.itens.length > 0 && <small>{reais(totalDaConta(conta))}</small>}
         {pendentes > 0 && <small className="falta">Falta enviar para a cozinha</small>}
       </span>
-      <button aria-label={`Itens de ${nome}`} disabled={ocupado} onClick={abrir}>+ Itens</button>
+      <Botao aria-label={`Itens de ${nome}`} ocupado={ocupado} onClick={abrir}>+ Itens</Botao>
     </div>
   )
 }
@@ -52,10 +52,7 @@ export function Pedidos({ area, mesas }: { area: Area; mesas: boolean }) {
             return (
               <Linha key={n} nome={`Mesa ${n}`} conta={conta} ocupado={ocupado} abrir={() => conta
                 ? ir(`conta/${conta.id}`)
-                : void fazer(async () => {
-                    const { id } = await api.criar<{ id: number }>('/contas', { area: 'balcao', mesa: n })
-                    ir(`conta/${id}`)
-                  })} />
+                : void fazer(() => api.criar<{ id: number }>('/contas', { area: 'balcao', mesa: n }), ({ id }) => ir(`conta/${id}`))} />
             )
           })}
         </section>
@@ -63,7 +60,7 @@ export function Pedidos({ area, mesas }: { area: Area; mesas: boolean }) {
         <>
           <section className="cartao" aria-label="Clientes">
             {clientes.length === 0 && <p className="nota">Nenhum cliente com pedido aberto.</p>}
-            {clientes.map((c) => <Linha key={c.id} nome={nomeDaConta(c)} conta={c} abrir={() => ir(`conta/${c.id}`)} />)}
+            {clientes.map((c) => <Linha key={c.id} nome={nomeDaConta(c)} conta={c} ocupado={ocupado} abrir={() => ir(`conta/${c.id}`)} />)}
           </section>
           <div className="rodape"><button className="principal" onClick={() => ir(`${area}/novo`)}>Adicionar cliente</button></div>
         </>
@@ -80,10 +77,7 @@ export function NovoCliente({ area }: { area: Area }) {
   return (
     <form onSubmit={(e) => {
       e.preventDefault()
-      void fazer(async () => {
-        const { id } = await api.criar<{ id: number }>('/contas', externo ? { area, cliente, localizacao } : { area, cliente })
-        trocar(`conta/${id}`)
-      })
+      void fazer(() => api.criar<{ id: number }>('/contas', externo ? { area, cliente, localizacao } : { area, cliente }), ({ id }) => trocar(`conta/${id}`))
     }}>
       <h1>{externo ? 'Novo cliente externo' : 'Novo cliente no balcão'}</h1>
       <section className="cartao">
@@ -93,7 +87,7 @@ export function NovoCliente({ area }: { area: Area }) {
       <Erro>{erro}</Erro>
       <div className="rodape dois">
         <button type="button" onClick={() => history.back()}>Voltar</button>
-        <button className="principal" disabled={ocupado || !cliente.trim() || (externo && !localizacao.trim())}>Continuar</button>
+        <Botao className="principal" ocupado={ocupado} disabled={!cliente.trim() || (externo && !localizacao.trim())}>Continuar</Botao>
       </div>
     </form>
   )

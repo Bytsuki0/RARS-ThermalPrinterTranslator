@@ -1,0 +1,6 @@
+# Claude's files: they stay on this computer only.
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+CONTEXT.md

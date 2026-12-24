@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import type { Hoje } from '../compartilhado/tipos'
 import { SemLogin } from './api'
 
@@ -19,20 +19,22 @@ export function useDados() {
   return d
 }
 
-/** Runs one action at a time, so that a double tap does nothing, and keeps its error. */
+/** Runs one action at a time, so that a double tap does nothing, and keeps its error.
+ *  `depois` runs once the new data is here: change screen there, not in the action. */
 export function useAcao() {
   const { atualizar, aoSair } = useDados()
   const [ocupado, setOcupado] = useState(false)
   const [erro, setErro] = useState('')
   const rodando = useRef(false)
-  async function fazer(acao: () => Promise<unknown>) {
+  async function fazer<T>(acao: () => Promise<T>, depois?: (r: T) => void) {
     if (rodando.current) return
     rodando.current = true
     setOcupado(true)
     setErro('')
     try {
-      await acao()
+      const r = await acao()
       await atualizar()
+      depois?.(r)
     } catch (e) {
       if (e instanceof SemLogin) aoSair()
       else setErro(e instanceof Error ? e.message : String(e))
@@ -43,6 +45,21 @@ export function useAcao() {
   }
   return { ocupado, erro, fazer }
 }
+
+/** A button that shows it is working, but only the one that was tapped. */
+export function Botao({ ocupado, disabled, onClick, ...p }: ComponentProps<'button'> & { ocupado: boolean }) {
+  const [tocado, setTocado] = useState(false)
+  useEffect(() => { if (!ocupado) setTocado(false) }, [ocupado])
+  return <button {...p} disabled={ocupado || disabled} aria-busy={(ocupado && tocado) || undefined} onClick={(e) => { setTocado(true); onClick?.(e) }} />
+}
+
+/** The whole screen while the site opens. index.html shows the same before the code arrives. */
+export const Carregando = () => <div className="carregando" role="status"><span className="girando" /><p>Abrindo…</p></div>
+
+/** The shape of what is coming, while it loads. */
+export const Esqueleto = ({ blocos }: { blocos: number }) => (
+  <div className="esqueleto" role="status" aria-label="Carregando">{Array.from({ length: blocos }, (_, i) => <span key={i} />)}</div>
+)
 
 export const Erro = ({ children }: { children: ReactNode }) => (children ? <p className="erro" role="alert">{children}</p> : null)
 

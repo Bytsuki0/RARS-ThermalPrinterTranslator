@@ -21,15 +21,16 @@ label input, label textarea { font-weight: 400; }
 
 .topo { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 1rem; padding: .6rem 1rem; background: var(--azul); color: #fff; }
 .topo .menu { color: var(--azul); border-color: #fff; }
-nav { position: fixed; inset: 0 auto 0 0; z-index: 4; width: min(19rem, 85vw); padding: 1rem; display: none; flex-direction: column; gap: .7rem; background: var(--papel); overflow-y: auto; }
-nav.aberto { display: flex; }
+nav { position: fixed; inset: 0 auto 0 0; z-index: 4; width: min(19rem, 85vw); padding: 1rem; display: flex; visibility: hidden; pointer-events: none; transform: translateX(-100%); flex-direction: column; gap: .7rem; background: var(--papel); overflow-y: auto; }
+nav.aberto { visibility: visible; pointer-events: auto; transform: none; }
 nav button { text-align: left; }
 nav [aria-current] { background: var(--azul); border-color: var(--azul); color: #fff; }
 nav .sair { margin-top: auto; }
 .fundo { position: fixed; inset: 0; z-index: 3; background: #000a; }
 
 main { max-width: 42rem; margin: 0 auto; padding: 1rem; display: grid; gap: 1rem; }
-main > form { display: grid; gap: 1rem; }
+main > form, .tela > form { display: grid; gap: 1rem; }
+.tela { display: grid; gap: 1rem; min-width: 0; }
 .login { padding-top: 12vh; }
 .cartao { background: var(--papel); border-radius: .8rem; padding: 1rem; display: grid; gap: .8rem; }
 .cartao form { display: grid; gap: .8rem; }
@@ -94,9 +95,32 @@ dialog { border: 0; border-radius: .8rem; padding: 1.2rem; max-width: 26rem; fon
 dialog[open] { display: grid; gap: 1.2rem; }
 dialog::backdrop { background: #000a; }
 
+/* Waiting. Everything here appears late, so that a quick answer never flashes. */
+@keyframes girar { to { transform: rotate(1turn); } }
+@keyframes aparecer { from { opacity: 0; } }
+@keyframes pulsar { 50% { opacity: .45; } }
+.girando, [aria-busy='true']::after { width: 1.8rem; height: 1.8rem; border-radius: 50%; border: .3rem solid var(--giro, var(--azul)); border-right-color: transparent; }
+.girando { width: 3.6rem; height: 3.6rem; border-width: .5rem; animation: girar .9s linear infinite; }
+.carregando { min-height: 80vh; min-height: 80dvh; display: grid; place-content: center; justify-items: center; gap: 1rem; font-weight: 700; animation: aparecer .2s .25s backwards; }
+button[aria-busy='true'] { position: relative; color: transparent; transition: color .1s .2s; }
+button[aria-busy='true']::after { content: ''; position: absolute; inset: 0; margin: auto; animation: girar .9s linear infinite, aparecer .1s .2s backwards; }
+.principal[aria-busy='true'], .pagar[aria-busy='true'] { --giro: #fff; background: var(--azul); border-color: var(--azul); color: transparent; }
+.pagar[aria-busy='true'] { background: var(--verde); border-color: var(--verde); }
+.esqueleto { display: grid; gap: 1rem; animation: aparecer .2s .2s backwards; }
+.esqueleto span { height: 5rem; border-radius: .8rem; background: #cfd5df; animation: pulsar 1.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes entrar { from { opacity: 0; transform: translateY(.6rem); } }
+  .tela { animation: entrar .18s ease-out; }
+  nav { transition: transform .2s ease-out, visibility .2s; }
+  .fundo, dialog, dialog::backdrop, .erro, .aviso { animation: aparecer .2s; }
+  button { transition: background-color .15s, border-color .15s, transform .1s; }
+  button:active:not(:disabled) { transform: scale(.97); }
+}
+
 @media (min-width: 64rem) {
   .topo { display: none; }
-  nav { display: flex; }
+  nav { visibility: visible; pointer-events: auto; transform: none; }
   main { margin-left: 19rem; max-width: 48rem; }
   .login { margin: 0 auto; max-width: 28rem; }
 }
