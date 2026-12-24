@@ -3,7 +3,7 @@
 Gets the GoldenSky thermal printer working on Ubuntu through CUPS with the
 official driver.
 
-> **Status:** not run on Linux yet. Only the Python parts have been tested.
+> **Status:** set up on Ubuntu 24.04 on 2026-12-24; the real printer's test ticket came out right. The container has never been built.
 
 ## Set up the real printer
 

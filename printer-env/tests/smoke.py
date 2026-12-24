@@ -20,6 +20,9 @@ OUTPUT = "/output"
 DPI = 203
 WIDTH = 575  # what the driver's 204pt page gives at 203 dpi
 FEED_BEFORE_CUT_MM = 32  # the driver always feeds 255 dots at the end of a page
+# If the ticket ends in the middle of a 24-dot band, the driver adds a line of
+# random dots under it. A blank band at the end avoids that.
+BLANK_TAIL = 30
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 
 
@@ -28,8 +31,9 @@ def sample_ticket(items, path):
     lines = ["PEDIDO DE TESTE", "-" * 32]
     lines += [f"{n}x Pão de açúcar nº {n}" for n in range(1, items + 1)]
     lines += ["-" * 32, "Obs: sem cebola, ação rápida"]
-    height = 34 * len(lines) + 20
-    image = Image.new("L", (WIDTH, height), 255)
+    height = 34 * len(lines) + 20 + BLANK_TAIL
+    # 1-bit, because grey images are saved as JPEG, which puts specks around text.
+    image = Image.new("1", (WIDTH, height), 1)
     draw = ImageDraw.Draw(image)
     font = ImageFont.truetype(FONT, 26)
     for number, line in enumerate(lines):

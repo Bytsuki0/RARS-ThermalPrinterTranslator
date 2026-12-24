@@ -56,7 +56,7 @@ run() {
         -o DocCutType=2FullCutDoc -o printer-error-policy=retry-job
 
     echo "== Test ticket"
-    python3 notebook/print_ticket.py
+    python3 -B notebook/print_ticket.py
 }
 
 { (run); echo "exit code: $?"; echo "== Queue"; lpstat -p thermal -v thermal; echo "== CUPS log"; tail -n 40 /var/log/cups/error_log; } 2>&1 | tee "$report"

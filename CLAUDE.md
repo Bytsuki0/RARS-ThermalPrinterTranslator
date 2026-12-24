@@ -1,7 +1,7 @@
 # RARS prototype: restaurant order printer
 
-Handoff written 2026-12-24 on the Windows PC. Work continues on the Ubuntu
-notebook, which has the printer connected over USB.
+Started on a Windows PC; since 2026-12-24 the work is on the Ubuntu 24.04 notebook,
+which has the printer connected over USB.
 
 ## What we are building
 
@@ -16,7 +16,7 @@ phone/tablet -> website -> database -> notebook (bridge) -> CUPS + driver -> USB
 |---|---|---|---|
 | 1. Website | Cloudflare Worker, database in Supabase | Order entry | Not started. The user will describe the order fields when we get to it: ask, do not invent them |
 | 2. Bridge | Ubuntu notebook | Receives each new entry, turns it into a ticket in the right layout, prints it | Not started |
-| 3. Printer setup | Ubuntu notebook | CUPS queue `thermal` with the GoldenSky driver | Scripts written, **never run on Linux** |
+| 3. Printer setup | Ubuntu notebook | CUPS queue `thermal` with the GoldenSky driver | **Working.** User confirmed the printed test ticket on 2026-12-24 |
 
 The user's original notes are in `Initial rough skecht.txt`. Where they differ from
 the table above, the table is newer. The main difference: the notes have the
@@ -32,23 +32,15 @@ the notebook translates each entry and prints it.
 
 ## Next step
 
-Printer on, paper loaded, USB connected. Then, from `printer-env/`:
+Module 1, the website. Ask the user for the order fields before designing anything.
 
-```
-sudo sh notebook/setup-and-test.sh
-```
+Module 3 is done: `sudo sh notebook/setup-and-test.sh` (from `printer-env/`) set up
+the queue and printed a ticket the user called perfect. It is safe to run again; it
+needs the user's sudo password, so the user has to type it.
 
-It installs CUPS and the driver, finds the USB printer, creates the queue, checks
-the converted job, and prints one short ticket. The output is also saved to
-`printer-env/printer-report.txt`. It changes the system (packages, CUPS), and
-sudo needs the user's password, so the user may have to run it.
-
-Then ask the user how the paper looks:
-
-1. Did it come out, and was it cut?
-2. Is the text free of blank stripes between lines? (see "Not confirmed")
-3. Are the accents right (ç, ã, é, º)?
-4. Is anything missing at the left or right edge?
+Ubuntu also made a queue of its own, `POS-80`, with an **HP Designjet** driver.
+Never print to it: it would send PostScript that this printer cannot read. Ask the
+user before removing it.
 
 ## The printer
 
@@ -64,12 +56,20 @@ Then ask the user how the paper looks:
 
 ## What the driver does
 
-Found by reading the PPD and disassembling the filter, not by running it:
+From reading the PPD, disassembling the filter, and running it on Ubuntu 24.04:
 
 - **Never cuts by default.** Needs `DocCutType=2FullCutDoc` (or `1PartialCutDoc`).
+  The names look swapped: `2FullCutDoc` sends `GS V 1`, which is normally the
+  partial cut, and `1PartialCutDoc` sends `GS V 0`.
+- **Its PPD is malformed** (`PageRegion` is never closed), so CUPS ignores custom
+  page sizes and falls back to US Letter. `install-driver.sh` adds the missing line.
+- **Prints a line of random dots at the end** when the last 24-dot band with ink is
+  incomplete. Leave at least 24 blank dots at the bottom of every ticket.
 - **Default page is 210mm.** A longer order would be split with a gap. Print each
   ticket on a page of its own height: `-o PageSize=Custom.204x<height in points>`.
   The PPD allows heights from 72 to 9282 points.
+- Draw tickets in 1-bit black and white: grey images saved by Pillow become JPEG,
+  which leaves specks around the text.
 - Skips blank space at the end of a page, then always feeds 255 dots (32mm).
 - Sends everything as images, so accents depend on the font used to draw the
   ticket, not on the printer's code pages.
@@ -82,19 +82,19 @@ Found by reading the PPD and disassembling the filter, not by running it:
 
 ## Not confirmed
 
-- That the driver works on the notebook's Ubuntu version. It was built for much
-  older releases. Fallback: <https://github.com/klirichek/zj-58>, an open-source
-  driver for the same family of printers.
-- That CUPS gives the filter a 1-bit image, 72 bytes per line. If the check in
-  `print_ticket.py` reports "4600 dots wide", this is the problem.
-- That `ESC J` after each image band means "print the band" and not extra paper.
-  Blank stripes on the paper mean the assumption in `stub/printer_stub.py` is wrong.
+- Which kind of cut each `DocCutType` really makes on this printer. The user was
+  happy with the ticket but did not say whether the cut was full or partial.
+- If the driver ever stops working (CUPS warns that PPD drivers are deprecated), the
+  fallback is <https://github.com/klirichek/zj-58>, an open-source driver for the
+  same family of printers.
 
 ## What has been tested
 
-Only the Python code, on Windows: the job decoder's unit tests, and the pre-print
-check on made-up jobs (it accepts a good one and rejects inverted, too wide and
-empty ones). No shell script, container or real print has been run.
+On the notebook: the decoder's unit tests; tickets of 1 to 29, 60 and 120 items (56
+to 560mm) converted through the real driver and decoded, without printing; and the
+full setup script, which printed one short ticket. The user confirmed the paper, so
+`ESC J` after a band does mean "print the band", as `stub/printer_stub.py` assumes. CUPS gives the filter
+the expected 1-bit image, 72 bytes per line. The container has never been built.
 
 ## Files
 

@@ -47,8 +47,9 @@ def main():
         height = sample_ticket(3, path)
         page = f"PageSize=Custom.204x{round(height * 72 / DPI)}"
 
+        # Without -e, cupsfilter stops before the driver's own filter.
         dry_run = subprocess.run(
-            ["cupsfilter", "-p", PPD, "-m", "printer/foo",
+            ["cupsfilter", "-e", "-p", PPD, "-m", "printer/foo",
              "-o", page, "-o", "DocCutType=2FullCutDoc", path],
             capture_output=True,
         )
