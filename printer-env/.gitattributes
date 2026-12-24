@@ -1,0 +1,4 @@
+# Shell scripts run inside Linux: CRLF would break them.
+* text=auto eol=lf
+driver/POS-80 binary
+*.pdf binary

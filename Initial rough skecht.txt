@@ -1,0 +1,138 @@
+RESTAURANT ORDER PRINTER - PROJECT PLAN (PROTOTYPE PHASE)
+Last updated 2026-12-22
+==========================================================
+
+1. GOAL
+-------
+Automate order handling at the restaurant. Orders are typed into an
+online app (web page), and each order comes out as a small paper ticket
+on a thermal receipt printer, like the slips from a card machine.
+No ink is needed.
+
+
+2. HOW IT WORKS (PROTOTYPE)
+---------------------------
+For now, the notebook (Linux, IntelAMD) does all the work. A
+Raspberry Pi comes later.
+
+   [Online order page] -- [Browser on the notebook] -- [CUPS (Linux print system)]
+                                                               
+                                                     USB cable (or Wi-Fi)
+                                                               
+                                                   [GoldenSky 80mm thermal printer]
+                                                               
+                                                        Paper ticket (order)
+
+- The order page is open in the browser on the notebook.
+- When a new order arrives, the page calls window.print().
+- Chrome runs with --kiosk-printing, so it prints silently to the
+  default printer (the thermal printer), with no print dialog.
+- In this phase we do NOT write ESCPOS commands. The printer driver
+  turns the page into thermal output.
+
+
+3. EQUIPMENT
+------------
+3.1 Printer (bought)
+    Brand  store   GoldenSky (official store on Mercado Livre)
+    Type            80mm direct thermal receipt printer, non-fiscal
+    Price paid      R$389,32
+    Speed           220 mms
+    Resolution      203 DPI
+    Print head life up to 50 km
+    Cutter          automatic (guilhotina)
+    Emulation       ESCPOS
+    Connections     USB (AMBM cable), Wi-Fi, RJ11 (cash drawer).
+                     NO Ethernet port.
+    Power           127220V auto, power supply included
+    Paper roll      80mm wide, max diameter 80mm
+    Anatel          204532316238
+    Drivers         Windows, Linux, Mac - IntelAMD (x86) ONLY.
+                     The drivers do not run on ARM, which includes the
+                     Raspberry Pi.
+    Warranty        3 months (seller), free return within 30 days
+
+3.2 Paper
+    Thermal rolls, 80x40 (80mm wide x 40m long). A small pack of 10
+    rolls is enough for the prototype (roughly 300 tickets per roll).
+    Do NOT buy 80x80 rolls (80 m long) they are too thick for this
+    printer.
+    Check whether the printer box includes a test roll.
+
+3.3 Computer
+    The developer's own notebook (Linux, x86). Connect it to the
+    printer with the USB cable that comes with the printer.
+
+3.4 Later (not bought yet)
+    Raspberry Pi (e.g. Zero 2 W) + microSD + power supply + case, to
+    replace the notebook as a small always-on bridge.
+
+
+4. DRIVER
+---------
+Official GoldenSky drivers and manuals page
+   httpswww.goldensky.com.brdrivers-e-manuais
+   (also httpswww.goldensky.com.brdrivers)
+
+For the 80mm printers this page lists
+   - Driver Linux 80mm   -- use this one on the notebook
+   - Driver Windows 80mm (POS80Setup)
+   - Driver Mac 80mm
+   - Network setup software (to configure Wi-Fi  IP)
+
+The site's instructions download, run and install the driver with the
+printer connected over USB and switched on.
+GoldenSky support (WhatsAppphone) 11 94809-8866
+
+Note the network setup tool is probably Windows-only (it is based on
+Xprinter Test). Wi-Fi setup may need a Windows PC, or ask support
+for another way to do it. Over USB this does not matter.
+
+Fallback if the official Linux driver gives trouble GoldenSky 80mm
+models are POS-80  Xprinter-type printers, so the Xprinter Linux
+driver usually works.
+
+
+5. SETUP STEPS (NOTEBOOK)
+-------------------------
+1. Load a paper roll (front loading). Hold FEED while turning the
+   printer on to print a self-test page (it shows settings and IP).
+2. Plug the printer into the notebook over USB.
+3. Install the GoldenSky Driver Linux 80mm (follow its README 
+   install script).
+4. Add the printer in CUPS (system printer settings, or
+   httplocalhost631) and select the GoldenSky 80mm driver.
+5. Print a CUPS test page. Set the paper size to 80mm (72mm print
+   area) and margins to zero.
+6. Make the printer the system default.
+7. Start Chrome with   google-chrome --kiosk-printing
+8. On the order page, use print CSS
+
+      @page { size 80mm auto; margin 0; }
+      body  { width 72mm; font-family monospace; font-size 12px; }
+
+9. Call window.print() when an order is submitted or received.
+10. Test font size, line breaks, long item names, automatic cut.
+
+
+6. KNOWN LIMITATIONS OF THE PROTOTYPE
+-------------------------------------
+- Browser printing gives less control over fonts and margins than raw
+  ESCPOS.
+- The automatic cut depends on the driver settings.
+- The notebook has to stay on with the page open for orders to print.
+- Thermal paper fades over months and darkens with heat (keep the
+  printer away from the grill).
+
+
+7. NEXT PHASE (AFTER THE PROTOTYPE WORKS)
+-----------------------------------------
+- Replace the notebook with a Raspberry Pi.
+- Because the Pi is ARM, the GoldenSky driver will NOT work there.
+  Instead, send raw ESCPOS commands from a small script
+     Python python-escpos     Node node-thermal-printer
+     over Wi-Fi (printer IP, port 9100) or over USB.
+- Give the printer a fixed IP on the restaurant router.
+- The script listens to the server (WebSocket or polling) for new
+  orders and prints them. Run it as a systemd service so it restarts
+  by itself after power cuts.

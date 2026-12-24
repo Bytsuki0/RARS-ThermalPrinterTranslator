@@ -1,0 +1,32 @@
+services:
+  # Stands in for the notebook: Ubuntu + CUPS + the real GoldenSky driver.
+  printhost:
+    build: .
+    image: rars-printhost
+    environment:
+      # The only thing that changes for the real printer (usb://... or
+      # socket://<printer ip>:9100).
+      PRINTER_URI: socket://printer-stub:9100
+      PRINTER_NAME: thermal
+      # 0NoCutDoc | 1PartialCutDoc | 2FullCutDoc
+      CUT: 2FullCutDoc
+    ports:
+      - "127.0.0.1:6310:631"   # CUPS web page: http://localhost:6310
+    volumes:
+      - ./output:/output:ro    # only so the smoke test can check the result
+    depends_on:
+      printer-stub:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "lpstat -p \"$$PRINTER_NAME\""]
+      interval: 3s
+      retries: 20
+
+  # Stands in for the printer: receives the driver's bytes on port 9100 (the
+  # port the real one uses on Wi-Fi) and draws the paper into ./output.
+  printer-stub:
+    build: .
+    image: rars-printhost
+    command: ["python3", "-u", "/opt/stub/printer_stub.py", "--out", "/output"]
+    volumes:
+      - ./output:/output
